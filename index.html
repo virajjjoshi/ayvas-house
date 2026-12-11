@@ -371,13 +371,14 @@ const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&WALK[G[y][x]]&&!BLK[y][x];
 const inHouse=(x,y)=>x>4&&x<36&&y>3.2&&y<21.75;
 
 /* ================= state ================= */
-const KEY='ayva-house-game-v2';
+const KEY='ayvas-house';
 const ROOMDEF={bedroom:{wall:'#e3d4ff',pat:'dots',floor:'pink'},bath:{wall:'#bfe9ff',pat:'diamonds',floor:'tiles'},play:{wall:'#fff1a8',pat:'stripes',floor:'blue'},kitchen:{wall:'#c9f2d9',pat:'plain',floor:'check'},living:{wall:'#ffd6a5',pat:'stripes',floor:'wood'}};
 const DECODEF=[{e:'🧸',x:12.6,y:9.9,s:.7},{e:'💡',x:5.6,y:4.95,s:.7},{e:'🪴',x:16.6,y:20.8,s:.9},{e:'🪴',x:34.4,y:20.8,s:.9},{e:'🪑',x:9.6,y:18.2,s:.8},{e:'🪑',x:12.4,y:18.2,s:.8,f:true},{e:'🖼️',x:27,y:12.75,s:.75},{e:'🌷',x:23.5,y:23,s:.6},{e:'🌷',x:26.5,y:23,s:.6},{e:'🌻',x:23.5,y:26,s:.65},{e:'🌻',x:26.5,y:26,s:.65},{e:'🌳',x:2.5,y:9,s:2.4},{e:'🌲',x:37.5,y:6,s:2.4},{e:'🌳',x:37.5,y:15,s:2.4},{e:'🌲',x:2.5,y:20,s:2.4}].map(d=>({f:false,p:1,...d}));
 const fresh=()=>({char:{name:'Ayva',skin:'#a86b3c',hair:'puff',hairColor:'#1f1410',outfit:'dress',outfitColor:'#ff5fa8',acc:'bow'},stars:3,needs:{hunger:75,energy:85,fun:65,clean:70},time:8*60,day:1,rooms:JSON.parse(JSON.stringify(ROOMDEF)),house:{wall:'#ffb3d1',roof:'#b48bff',door:'#ffc93c'},decos:JSON.parse(JSON.stringify(DECODEF)),plots:[{},{},{}],wins:0,abc:0,isNew:true});
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.char||!S.needs){try{const b=JSON.parse(localStorage.getItem(KEY+'-bak'));if(b&&b.char&&b.needs)S=b}catch(e){}}
-if(!S||!S.char||!S.needs){S=fresh();try{const o=JSON.parse(localStorage.getItem('ayva-dream-house-v1'));if(o&&o.char){S.char=o.char;S.isNew=false;if(o.house){S.house.wall=o.house.wall||S.house.wall;S.house.roof=o.house.roof||S.house.roof;S.house.door=o.house.door||S.house.door}}}catch(e){}}
+if(!S||!S.char||!S.needs)S=fresh();
+try{for(const k of Object.keys(localStorage))if(/^ayva-(house-game-v2|dream-house-v1)/.test(k))localStorage.removeItem(k)}catch(e){}
 for(const k in ROOMDEF)if(!S.rooms[k])S.rooms[k]={...ROOMDEF[k]};
 S.stk=S.stk||{};
 let bakT=0;const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(Date.now()-bakT>60000){bakT=Date.now();localStorage.setItem(KEY+'-bak',j)}}catch(e){}};
@@ -386,7 +387,7 @@ let muted=false;try{muted=localStorage.getItem(KEY+'-mute')==='1'}catch(e){}
 
 /* ================= sound + voice ================= */
 let ac;
-function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function A(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
 function tone(f,d=.15,type='sine',t0=0,v=.15,f2){const a=A();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
 const pop=()=>tone(380,.12,'sine',0,.2,900),boing=()=>tone(180,.35,'triangle',0,.2,620),swish=()=>tone(1000,.3,'triangle',0,.08,220),bonk=()=>{tone(392,.16,'sine',0,.09,370);tone(330,.26,'sine',.14,.09,300)},bye=()=>tone(700,.25,'square',0,.06,120);
 const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'sine',i*.08,.12));
@@ -396,20 +397,26 @@ const ROBOT=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|
 function vScore(v){const n=v.name,l=v.lang||'';if(!/^en/i.test(l)||ROBOT.test(n))return -1;let s=0;
  if(/en[-_]US/i.test(l))s+=6;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(l))s+=3;
  if(/natural|neural|premium|enhanced|siri|wavenet|studio/i.test(n))s+=30;
- if(/Google US English/i.test(n))s+=16;else if(/Google UK English Female/i.test(n))s+=12;
+ if(v.localService)s+=12;else if(!/natural|neural|online/i.test(n))s-=6;
+ if(/Google US English/i.test(n))s+=4;else if(/Google UK English Female/i.test(n))s+=2;
  if(/Ava|Samantha|Allison|Susan|Zoe|Nicky|Evan|Aria|Jenny|Emma|Michelle|Ana\b|Karen|Moira|Tessa|Serena|Libby|Sonia|Joelle|Noelle/i.test(n))s+=8;
  if(/Daniel|Alex\b|Tom\b|Aaron|Nathan|Guy|Christopher|Eric|Fred/i.test(n))s+=2;return s}
-function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>vScore(v)>=0).sort((a,b)=>vScore(b)-vScore(a));VOICE=VOICES.find(v=>v.name===voiceName)||VOICES[0]||null}catch(e){}}
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>vScore(v)>=0).sort((a,b)=>vScore(b)-vScore(a));VOICE=VOICES.find(v=>v.name===voiceName)||VOICES.find(v=>!badV.has(v.name))||null}catch(e){}}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
 function clean(t){return t.replace(/[^\p{L}\p{N}\s!?,.'\-:]/gu,' ').replace(/\s+/g,' ').trim()}
 /* say(text, done): done() runs once when the speech ends, or after a time estimate if the browser never reports it */
+const UTT=[],badV=new Set();
 function say(t,done){let fired=false,tm=0;const fin=()=>{if(fired)return;fired=true;clearTimeout(tm);done&&done()};
  const txt=clean(t||''),est=900+txt.length*(vSlow?80:68);
  if(muted||!('speechSynthesis' in window)||!txt){if(done)tm=setTimeout(fin,muted?Math.min(est,1800):est);return}
- try{speechSynthesis.cancel();const parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];
-  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-US';
-   u.rate=vSlow?.86:.96;u.pitch=1.08;if(i===parts.length-1&&done){u.onend=fin;u.onerror=e=>{if(!/interrupt|cancel/i.test(e&&e.error||''))fin()}}speechSynthesis.speak(u)});
-  if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+ const ss=speechSynthesis,parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];
+ const go=(retry)=>{try{UTT.length=0;parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-US';
+   u.rate=vSlow?.86:.96;u.pitch=1.08;u.volume=1;UTT.push(u);
+   u.onerror=e=>{const er=e&&e.error||'';if(/interrupt|cancel/i.test(er))return;
+    if(!retry&&i===0&&VOICE){badV.add(VOICE.name);VOICE=VOICES.find(v=>!badV.has(v.name))||null;go(true);return}if(i===parts.length-1)fin()};
+   if(i===parts.length-1)u.onend=fin;ss.speak(u)});if(ss.paused)ss.resume()}catch(e){}};
+ /* Chrome drops speech started in the same moment as cancel(), so wait a beat after stopping */
+ if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>go(false),70)}else go(false);
  if(done)tm=setTimeout(fin,est+900)}
 /* music box: a gentle C-G-Am-F loop with a pentatonic melody that wanders and repeats */
 let mus=null,musOn=true;try{musOn=localStorage.getItem(KEY+'-music')!=='0'}catch(e){}
@@ -896,7 +903,7 @@ $('bSnd').addEventListener('click',()=>{A();if(muted){muted=false;musOn=true}els
  try{localStorage.setItem(KEY+'-mute',muted?'1':'0');localStorage.setItem(KEY+'-music',musOn?'1':'0')}catch(e){}if(muted&&'speechSynthesis' in window)speechSynthesis.cancel();sndIcon();
  toast(muted?'🔇 Sound off':musOn?'🎵 Music and sound on':'🔊 Sound on, music off',1800);if(!muted)pop()});
 function swoopIn(){zf=.42;cam.x=20;cam.y=15;swoop=1.6}
-$('play').addEventListener('click',()=>{A();$('title').style.display='none';mode='play';chime();if(S.isNew)openDress(true);else{swoopIn();say(`Welcome home, ${S.char.name}!`);toast(`👋 Welcome home, ${S.char.name}! Day ${S.day}`)}});
+$('play').addEventListener('click',()=>{A();$('title').style.display='none';mode='play';chime();if(S.isNew){openDress(true);say("Hi! Let's get dressed up! Tap the pictures to pick your look.")}else{swoopIn();say(`Welcome home, ${S.char.name}!`);toast(`👋 Welcome home, ${S.char.name}! Day ${S.day}`)}});
 $('rises').innerHTML=Array.from({length:12},(_,i)=>`<span class="rise" style="left:${(i*8.3+Math.random()*5).toFixed(1)}%;animation-duration:${(9+Math.random()*8).toFixed(1)}s;animation-delay:${(-Math.random()*16).toFixed(1)}s">${['🦋','🌸','⭐','🎈','💖','🫧'][i%6]}</span>`).join('');
 {const n=stkN();$('tStat').textContent=S.isNew?'':`⭐ ${S.stars} stars   ·   📒 ${n} of ${STKN} stickers`}
 $('bk').textContent=stkN();

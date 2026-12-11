@@ -1,7 +1,7 @@
 /* Offline support: the game works with no internet after the first visit.
    The page itself is fetched fresh when online (so updates arrive), the rest is cached.
    Bump VERSION on each release. */
-const VERSION = 'ayva-v3.0.0';
+const VERSION = 'ayva-v3.0.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fredoka-latin.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
