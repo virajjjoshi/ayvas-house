@@ -372,6 +372,7 @@ const inHouse=(x,y)=>x>4&&x<36&&y>3.2&&y<21.75;
 
 /* ================= state ================= */
 const KEY='ayvas-house';
+try{if(localStorage.getItem(KEY+'-epoch')!=='launch-1'){for(const k of Object.keys(localStorage))if(k.startsWith(KEY))localStorage.removeItem(k);localStorage.setItem(KEY+'-epoch','launch-1')}}catch(e){}
 const ROOMDEF={bedroom:{wall:'#e3d4ff',pat:'dots',floor:'pink'},bath:{wall:'#bfe9ff',pat:'diamonds',floor:'tiles'},play:{wall:'#fff1a8',pat:'stripes',floor:'blue'},kitchen:{wall:'#c9f2d9',pat:'plain',floor:'check'},living:{wall:'#ffd6a5',pat:'stripes',floor:'wood'}};
 const DECODEF=[{e:'🧸',x:12.6,y:9.9,s:.7},{e:'💡',x:5.6,y:4.95,s:.7},{e:'🪴',x:16.6,y:20.8,s:.9},{e:'🪴',x:34.4,y:20.8,s:.9},{e:'🪑',x:9.6,y:18.2,s:.8},{e:'🪑',x:12.4,y:18.2,s:.8,f:true},{e:'🖼️',x:27,y:12.75,s:.75},{e:'🌷',x:23.5,y:23,s:.6},{e:'🌷',x:26.5,y:23,s:.6},{e:'🌻',x:23.5,y:26,s:.65},{e:'🌻',x:26.5,y:26,s:.65},{e:'🌳',x:2.5,y:9,s:2.4},{e:'🌲',x:37.5,y:6,s:2.4},{e:'🌳',x:37.5,y:15,s:2.4},{e:'🌲',x:2.5,y:20,s:2.4}].map(d=>({f:false,p:1,...d}));
 const fresh=()=>({char:{name:'Ayva',skin:'#a86b3c',hair:'puff',hairColor:'#1f1410',outfit:'dress',outfitColor:'#ff5fa8',acc:'bow'},stars:3,needs:{hunger:75,energy:85,fun:65,clean:70},time:8*60,day:1,rooms:JSON.parse(JSON.stringify(ROOMDEF)),house:{wall:'#ffb3d1',roof:'#b48bff',door:'#ffc93c'},decos:JSON.parse(JSON.stringify(DECODEF)),plots:[{},{},{}],wins:0,abc:0,isNew:true});
